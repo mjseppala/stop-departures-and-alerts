@@ -1,0 +1,49 @@
+# Weekly updates with a cooldown: a release waits 7 days (npm majors 30) before a pull request opens,
+# so a compromised release is usually caught first. Security updates skip the cooldown.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # The lint and architecture tools (typescript-eslint, dependency-cruiser) need TypeScript < 6.1;
+      # this also keeps TypeScript 7 out.
+      - dependency-name: typescript
+        versions: [">= 6.1.0"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directories: [/, /upstream-timetable, /docker/emulator]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      base-images:
+        patterns: ["*"]
+
+  - package-ecosystem: terraform
+    directories: [/infra/envs/emulator, /infra/envs/aws-example]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      terraform-providers:
+        patterns: ["*"]

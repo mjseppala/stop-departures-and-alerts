@@ -1,0 +1,3 @@
+route_id,agency_id,route_short_name,route_long_name,route_type
+1004,HSL,4,Katajanokka - Lasipalatsi - Meilahti - Munkkiniemi,0
+1009,HSL,9,Länsisatama - Päärautatieas. - Kallio - Pasila as. - Ilmala,0

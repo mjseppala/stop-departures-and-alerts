@@ -1,0 +1,141 @@
+# Local and CI environment. Everything shares the emulator's network namespace, because the emulator's
+# certificate names only 127.0.0.1 and localhost (aws/aws-emulator#23); only the app's port is published.
+name: sda
+
+x-emulator-env: &emulator-env
+  AWS_ENDPOINT_URL: https://127.0.0.1:9297
+  AWS_SHARED_CREDENTIALS_FILE: /home/emulator/.aws/emulator/9297/emulator_credentials
+  AWS_CONFIG_FILE: /home/emulator/.aws/emulator/9297/config
+  AWS_CA_BUNDLE: /home/emulator/.aws/emulator/9297/ca.pem
+  NODE_EXTRA_CA_CERTS: /home/emulator/.aws/emulator/9297/ca.pem
+  AWS_EC2_METADATA_DISABLED: "true"
+  AWS_DISABLE_HOST_PREFIX_INJECTION: "true"
+  AWS_REGION: us-east-1
+  AWS_DEFAULT_REGION: us-east-1
+
+services:
+  emulator:
+    build:
+      context: docker/emulator
+      args:
+        EMULATOR_VERSION: ${EMULATOR_VERSION:?set by demo.sh from .emulator-version}
+    image: sda-emulator:${EMULATOR_VERSION}
+    command: ["-p", "9297", "--telemetry", "off"]
+    environment:
+      EMULATOR_LISTENER_PORT_RANGE: "9298-9317"
+    mem_limit: 2g
+    ports:
+      - "127.0.0.1:${SDA_PORT:-3000}:3000"
+    volumes:
+      - emulator-state:/home/emulator/.aws/emulator
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf --cacert /home/emulator/.aws/emulator/9297/ca.pem https://127.0.0.1:9297/__admin/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  upstream:
+    build:
+      context: .
+      dockerfile: upstream-timetable/Dockerfile
+    image: sda-upstream:local
+    network_mode: service:emulator
+    depends_on:
+      emulator:
+        condition: service_healthy
+    environment:
+      PORT: "4000"
+      DEMO_NOW: ${DEMO_NOW:-}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+    image: sda-web:local
+    network_mode: service:emulator
+    depends_on:
+      emulator:
+        condition: service_healthy
+      upstream:
+        condition: service_healthy
+    environment:
+      <<: *emulator-env
+    env_file: ${SDA_STATE:-./.state}/app.env
+    volumes:
+      - emulator-state:/home/emulator/.aws/emulator:ro
+    read_only: true
+    tmpfs:
+      - /app/.next/cache:uid=1000,gid=1000
+      - /app/.next/server/route-cache:uid=1000,gid=1000
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 30s
+
+  # One-shot tools, started by demo.sh with `docker compose run --rm`.
+  aws:
+    profiles: [tools]
+    image: amazon/aws-cli:2.44.0
+    network_mode: service:emulator
+    environment:
+      <<: *emulator-env
+    volumes:
+      - emulator-state:/home/emulator/.aws/emulator:ro
+
+  terraform:
+    profiles: [tools]
+    image: hashicorp/terraform:1.17.3
+    network_mode: service:emulator
+    working_dir: /repo/infra/envs/emulator
+    environment:
+      <<: *emulator-env
+      TF_IN_AUTOMATION: "1"
+      TF_INPUT: "0"
+      TF_DATA_DIR: /state/.terraform
+      TF_PLUGIN_CACHE_DIR: /plugins
+    volumes:
+      - emulator-state:/home/emulator/.aws/emulator:ro
+      - ./infra:/repo/infra:ro
+      # SDA_STATE lets a second checkout or a parallel run keep its own state folder (default: ./.state).
+      - ${SDA_STATE:-./.state}/functions:/repo/functions:ro
+      - ${SDA_STATE:-./.state}/terraform:/state
+      - terraform-plugins:/plugins
+
+  # Contract tests of the DynamoDB and SQS adapters against the emulator (SDA_INTEGRATION=1 never skips).
+  integration:
+    profiles: [tools]
+    image: sda-dev:local
+    network_mode: service:emulator
+    environment:
+      <<: *emulator-env
+      SDA_INTEGRATION: "1"
+      NPM_CONFIG_UPDATE_NOTIFIER: "false"
+      SDA_TABLE_NAME: ${SDA_TABLE_NAME:-}
+      SDA_NOTICE_QUEUE_URL: ${SDA_NOTICE_QUEUE_URL:-}
+    volumes:
+      - emulator-state:/home/emulator/.aws/emulator:ro
+    command: ["npx", "vitest", "run", "src/adapters/repositories"]
+
+  e2e:
+    profiles: [tools]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: e2e
+    image: sda-e2e:local
+    network_mode: service:emulator
+    environment:
+      CI: ${CI:-}
+      BASE_URL: http://127.0.0.1:3000
+    env_file: ${SDA_STATE:-./.state}/e2e.env
+    volumes:
+      - ${SDA_STATE:-./.state}/e2e/report:/repo/playwright-report
+      - ${SDA_STATE:-./.state}/e2e/results:/repo/test-results
+
+volumes:
+  emulator-state:
+  terraform-plugins:

@@ -1,0 +1,3 @@
+service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date
+1004_20261214_20261220_Ke,1,1,1,1,1,1,1,20261214,20991231
+1009_20261214_20261220_Ke,1,1,1,1,1,1,1,20261214,20991231

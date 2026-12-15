@@ -1,0 +1,13 @@
+# Accepted Trivy findings for infra/ (trivy config --severity HIGH,CRITICAL --ignorefile infra/.trivyignore infra).
+# Each one is a deliberate choice; review this file when the design changes.
+
+# HTTP listener on the internal load balancer (modules/web_service/network.tf). The load balancer is internal,
+# admits only CloudFront's origin-facing prefix list, and is reached through a CloudFront VPC origin inside AWS's
+# network; viewers get HTTPS at CloudFront (redirect-to-https). HTTPS to the origin needs an ACM certificate for
+# a custom domain, which this design does not have. With a domain: add an HTTPS listener and https-only origin.
+AWS-0054
+
+# Task egress 443 to 0.0.0.0/0 (modules/web_service/network.tf), through the NAT gateway: the tasks pull from ECR
+# and call AWS APIs and the upstream timetable service, which lives on the public internet. Narrowing it would
+# need VPC endpoints for the AWS services and a fixed address list for the upstream, which it does not publish.
+AWS-0104

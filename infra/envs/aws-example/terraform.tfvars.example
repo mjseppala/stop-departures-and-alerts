@@ -1,0 +1,18 @@
+# Copy to terraform.tfvars and fill in. Never commit the filled file (git ignores *.tfvars).
+aws_account_id = "<12-digit account id>" # the provider refuses every other account
+
+# Digest printed by the image build (docker buildx ... --metadata-file), after the image is pushed to ECR.
+image_digest = "sha256:<64 hex digits>"
+
+# Immutable OIDC subject: GitHub's numeric ids, from `gh api repos/<owner>/<repo> --jq '.owner.id, .id'`.
+github_owner    = "example-owner"
+github_owner_id = "1"
+github_repo     = "stop-departures-and-alerts"
+github_repo_id  = "2"
+
+# Upstream timetable endpoint the app reads.
+timetable_graphql_url = "https://timetable.example.invalid/graphql"
+
+# Optional custom domain: an ACM certificate in us-east-1 and the names it covers.
+# acm_certificate_arn = "arn:aws:acm:us-east-1:<account>:certificate/<id>"
+# aliases             = ["departures.example.com"]
