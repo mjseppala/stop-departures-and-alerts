@@ -1,0 +1,136 @@
+# A small, hand-written subset of the GTFS GraphQL API (version 1) that the Digitransit routing API serves,
+# as defined in HSLdevcom/OpenTripPlanner, branch v2, application/src/main/resources/org/opentripplanner/apis/gtfs/schema.graphqls.
+# Checked against that file on 2026-12-15. Type, field, argument and enum names are identical to it, so a document
+# valid here is valid there; everything not needed by this demo is left out. The descriptions are written for this demo.
+# Disruption notices do not come from here, so Alert is not part of the subset.
+
+schema {
+  query: QueryType
+}
+
+"Long type: a 64-bit integer (Unix time in seconds here)."
+scalar Long
+
+"Modes accepted by query filters (subset)."
+enum Mode {
+  BUS
+  FERRY
+  RAIL
+  SUBWAY
+  TRAM
+}
+
+"Transport mode of a route (subset)."
+enum TransitMode {
+  BUS
+  FERRY
+  RAIL
+  SUBWAY
+  TRAM
+}
+
+enum RealtimeState {
+  ADDED
+  CANCELED
+  MODIFIED
+  SCHEDULED
+  UPDATED
+}
+
+enum WheelchairBoarding {
+  NOT_POSSIBLE
+  NO_INFORMATION
+  POSSIBLE
+}
+
+type QueryType {
+  "Get a single stop by its ID, in the format FeedId:StopId."
+  stop(id: String!): Stop
+  "Stops whose name (or code) matches. A plain list; callers page it themselves."
+  stops(name: String): [Stop]
+  "Get a single route by its ID, in the format FeedId:RouteId."
+  route(id: String!): Route
+  "Routes whose short or long name matches, optionally limited to some modes."
+  routes(name: String, transportModes: [Mode]): [Route]
+}
+
+type Stop {
+  "ID of the stop in the format FeedId:StopId."
+  gtfsId: String!
+  name: String!
+  "Stop code shown to passengers."
+  code: String
+  "Free-text note on where the stop is, often the street."
+  desc: String
+  lat: Float
+  lon: Float
+  "Platform or track label shown at the stop."
+  platformCode: String
+  wheelchairBoarding: WheelchairBoarding
+  vehicleMode: Mode
+  "Routes that serve this stop."
+  routes: [Route!]
+  "Stop sequences that include this stop."
+  patterns: [Pattern]
+  "Next departures from this stop, across all patterns, ordered by departure time."
+  stoptimesWithoutPatterns(
+    numberOfDepartures: Int = 5
+    omitCanceled: Boolean = true
+    startTime: Long = 0
+    timeRange: Int = 86400
+  ): [Stoptime]
+}
+
+type Route {
+  "ID of the route in the format FeedId:RouteId."
+  gtfsId: String!
+  shortName: String
+  longName: String
+  mode: TransitMode
+  "The stop sequences this route runs, one or more per direction."
+  patterns: [Pattern]
+  stops: [Stop]
+}
+
+"A sequence of stops a route's trips follow in one direction."
+type Pattern {
+  "Pattern identifier."
+  code: String!
+  "Direction of the pattern: 0 or 1."
+  directionId: Int
+  "Destination text shown on vehicles running this pattern."
+  headsign: String
+  name: String
+  route: Route!
+  stops: [Stop!]
+}
+
+type Trip {
+  "ID of the trip in the format FeedId:TripId."
+  gtfsId: String!
+  tripHeadsign: String
+  directionId: String
+  route: Route!
+}
+
+"One trip at one stop: its scheduled and real-time arrival and departure."
+type Stoptime {
+  "Scheduled arrival time, in seconds since midnight of the service day."
+  scheduledArrival: Int
+  realtimeArrival: Int
+  "Arrival delay in seconds."
+  arrivalDelay: Int
+  "Scheduled departure time, in seconds since midnight of the service day."
+  scheduledDeparture: Int
+  realtimeDeparture: Int
+  "Departure delay in seconds."
+  departureDelay: Int
+  "True when the real-time fields carry real-time information (simulated in this demo)."
+  realtime: Boolean
+  realtimeState: RealtimeState
+  "Unix time (seconds) of the start of the service day: noon minus 12 hours, local time."
+  serviceDay: Long
+  headsign: String
+  trip: Trip
+  stop: Stop
+}

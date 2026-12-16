@@ -1,0 +1,26 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.state*/
+functions/dist/
+playwright-report/
+test-results/
+.playwright-mcp/
+.env*
+!.env.example
+# Terraform: state, plans, local caches and real variables never enter the repository
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+!infra/envs/emulator/emulator.auto.tfvars
+crash.log
+# AWS Emulator per-run files
+emulator_credentials
+ca.pem
+truststore.p12
+.DS_Store

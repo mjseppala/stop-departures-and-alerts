@@ -1,0 +1,99 @@
+stop_id,stop_code,stop_name,stop_desc,stop_lat,stop_lon,zone_id,location_type,wheelchair_boarding,platform_code
+1010424,H0408,Ritarihuone,Aleksanterinkatu,60.169201,24.956227,A,0,1, 
+1010425,H0407,Ritarihuone,Aleksanterinkatu,60.169120,24.955560,A,0,1, 
+1020443,H0102,Lasipalatsi,Mannerheimintie,60.170231,24.937846,A,0,1,52
+1020444,H0101,Lasipalatsi,Mannerheimintie,60.170461,24.937728,A,0,1,51
+1020446,H0401,Ylioppilastalo,Aleksanterinkatu,60.168781,24.942470,A,0,2, 
+1020447,H0402,Ylioppilastalo,Aleksanterinkatu,60.168857,24.942145,A,0,2, 
+1020448,H0403,Aleksanterinkatu,Aleksanterinkatu,60.168881,24.946748,A,0,1, 
+1020449,H0404,Aleksanterinkatu,Aleksanterinkatu,60.168947,24.946212,A,0,1, 
+1020450,H0405,Senaatintori,Aleksanterinkatu,60.168968,24.950423,A,0,2, 
+1020453,H0301,Päärautatieasema,Kaivokatu,60.170347,24.941008,A,0,1,41
+1020454,H0302,Päärautatieasema,Kaivokatu,60.170445,24.940834,A,0,1,42
+1020455,H0406,Senaatintori,Aleksanterinkatu,60.169047,24.949910,A,0,1, 
+1020457,H0303,Kaisaniemenkatu,Kaisaniemenkatu,60.171856,24.947655,A,0,1,1
+1020458,H0304,Kaisaniemenkatu,Kluuvitunneli,60.171630,24.947370,A,0,1,2
+1020459,H0305,Kaisaniemenpuisto,Kaisaniemenkatu,60.173555,24.949591,A,0,1, 
+1020460,H0306,Kaisaniemenpuisto,Kaisaniemenkatu,60.173313,24.949130,A,0,1, 
+1040404,H0820,Länsilinkki,Ruoholahdenranta,60.162826,24.923134,A,0,0, 
+1040405,H0821,Länsilinkki,Ruoholahdenranta,60.162687,24.923091,A,0,0, 
+1040406,H0822,Ruoholahden villat,Ruoholahdenkatu,60.165425,24.926970,A,0,0, 
+1040407,H0823,Ruoholahden villat,Ruoholahdenkatu,60.165425,24.926717,A,0,0, 
+1040408,H0824,Kampintori,Malminrinne,60.167950,24.931494,A,0,0,68
+1040409,H0825,Kampintori,Malminrinne,60.167771,24.931218,A,0,0,67
+1040410,H0232,Simonkatu,Simonkatu,60.168809,24.935728,A,0,2, 
+1040411,H0231,Simonkatu,Simonkatu,60.168737,24.935247,A,0,1, 
+1080401,H0410,Tove Janssonin p.,Kruunuvuorenkatu,60.167444,24.962978,A,0,0, 
+1080403,H0409,Tove Janssonin p.,Kruunuvuorenkatu,60.167400,24.962860,A,0,1, 
+1080405,H0411,Kauppiaankatu,Kruunuvuorenkatu,60.166728,24.964810,A,0,1, 
+1080406,H0412,Kauppiaankatu,Kruunuvuorenkatu,60.166810,24.964850,A,0,1, 
+1080407,H0413,Vyökatu,Merikasarminkatu,60.166083,24.969134,A,0,1,3
+1080408,H0414,Vyökatu,Merikasarminkatu,60.166177,24.969008,A,0,1,2
+1080409,H0415,Ulkoministeriö,Merikasarminkatu,60.166758,24.972192,A,0,2, 
+1080411,H0417,Merisotilaantori,Merikasarminkatu,60.167610,24.975558,A,0,1, 
+1080416,H0421,Merisotilaantori,Merikasarminkatu,60.167297,24.973940,A,0,1, 
+1111428,H0251,Hakaniemi,Siltasaarenkatu,60.179203,24.950240,A,0,1,13
+1111429,H0252,Hakaniemi,Siltasaarenkatu,60.179115,24.950047,A,0,1,12
+1111431,H0253,Kallion virastotalo,Siltasaarenkatu,60.180698,24.949798,A,0,2,31
+1111432,H0254,Kallion virastotalo,Siltasaarenkatu,60.180459,24.949653,A,0,1,32
+1112433,H0255,Karhupuisto,Viides linja,60.183773,24.952316,A,0,1, 
+1112434,H0256,Karhupuisto,Viides linja,60.183500,24.952730,A,0,1, 
+1113480,H0257,Kaarlenkatu,Kaarlenkatu,60.186015,24.951522,A,0,1, 
+1121404,H0652,Fleminginkatu,Fleminginkatu,60.188931,24.952874,A,0,1, 
+1121406,H0250,Helsinginkatu,Helsinginkatu,60.186982,24.951973,A,0,1, 
+1122400,H0654,Sturenkatu,Aleksis Kiven katu,60.190853,24.948703,A,0,1, 
+1130432,H0103,Kansallismuseo,Mannerheimintie,60.175233,24.932310,A,0,1, 
+1130433,H0104,Kansallismuseo,Mannerheimintie,60.174790,24.932594,A,0,1, 
+1130434,H0105,Hesperian puisto,Mannerheimintie,60.178426,24.929212,A,0,1, 
+1130435,H0106,Hesperian puisto,Mannerheimintie 42,60.178077,24.929241,A,0,1, 
+1140436,H0107,Ooppera,Mannerheimintie,60.182236,24.926742,A,0,1, 
+1140437,H0108,Ooppera,Mannerheimintie,60.181996,24.926921,A,0,1, 
+1140438,H0109,Töölön halli,Mannerheimintie,60.185759,24.921329,A,0,1, 
+1140439,H0110,Töölön halli,Mannerheimintie,60.185451,24.921600,A,0,1, 
+1140441,H0112,Kansaneläkelaitos,Mannerheimintie,60.187415,24.919111,A,0,1, 
+1140446,H0111,Kansaneläkelaitos,Mannerheimintie,60.188781,24.917818,A,0,1, 
+1150431,H0113,Töölöntulli,Tukholmankatu,60.191196,24.911190,A,0,1, 
+1150432,H0114,Töölöntulli,Tukholmankatu,60.191112,24.911402,A,0,1, 
+1150433,H0115,Meilahden sairaala,Tukholmankatu,60.191305,24.905413,A,0,1, 
+1150434,H0116,Meilahden sairaala,Tukholmankatu,60.191232,24.905456,A,0,1, 
+1150435,H0117,Meilahdentie,Paciuksenkatu,60.193358,24.894568,A,0,1, 
+1150436,H0118,Meilahdentie,Paciuksenkatu,60.193245,24.894595,A,0,1, 
+1150437,H0119,Paciuksenkaari,Paciuksenkatu,60.194585,24.891752,A,0,1, 
+1150438,H0120,Paciuksenkaari,Paciuksenkatu,60.194450,24.891830,A,0,1, 
+1171401,H0623,Ilmalantori,Ilmalankuja,60.206640,24.920232,A,0,0, 
+1171402,H0622,Ilmalantori,Ilmalantori,60.207510,24.919982,A,0,0, 
+1171409,H0610,Esterinportti,Pasilankatu,60.198491,24.928021,A,0,1, 
+1171410,H0609,Esterinportti,Pasilankatu,60.198270,24.927932,A,0,1, 
+1171411,H0625,Eevanmäki,Pasilankatu,60.201814,24.926487,A,0,0, 
+1171412,H0624,Eevanmäki,Pasilankatu,60.201531,24.926406,A,0,0, 
+1171413,H0627,Uutiskatu,Radiokatu,60.203400,24.919226,A,0,0, 
+1171414,H0626,Uutiskatu,Radiokatu,60.203357,24.919070,A,0,0, 
+1173401,H0663,Asemapäällikönkatu,Ratamestarinkatu,60.198451,24.940386,A,0,1, 
+1173402,H0662,Asemapäällikönkatu,Resiinakuja,60.198055,24.940233,A,0,1, 
+1173403,H0661,Jämsänkatu,Kumpulantie,60.196743,24.941738,A,0,1, 
+1174410,H0664,Pasilan asema,Pasilansilta,60.198067,24.933793,A,0,1,34
+1174411,H0665,Pasilan asema,Pasilansilta,60.197999,24.933876,A,0,1,32
+1203413,H0287,Huutokonttori,Välimerenkatu,60.160237,24.920347,A,0,1, 
+1203415,H0277,Välimerenkatu,Välimerenkatu,60.158815,24.914900,A,0,1, 
+1203416,H0238,Länsiterminaali 2,Länsiterminaali T2,60.150964,24.915803,A,0,1,2
+1203418,H0239,Länsiterminaali 2,Tyynenmerenkatu,60.151137,24.916254,A,0,1,1
+1203420,H0288,Välimerenkatu,Välimerenkatu,60.158870,24.915398,A,0,1, 
+1203422,H0286,Huutokonttori,Välimerenkatu,60.160175,24.920707,A,0,1, 
+1203423,H0343,Kanariankatu,Atlantinkatu,60.153471,24.910007,A,0,1, 
+1203424,H0344,Kanariankatu,Atlantinkatu,60.153056,24.910058,A,0,1, 
+1203425,H0833,Saukonkatu,Atlantinkatu,60.156686,24.911533,A,0,1, 
+1203426,H0832,Saukonkatu,Atlantinkatu,60.156448,24.910922,A,0,1, 
+1220402,H0660,Jämsänkatu,Kumpulantie,60.196657,24.943025,A,0,1, 
+1220428,H0658,Pasilan konepaja,Traverssikuja,60.194330,24.945010,A,0,1, 
+1220429,H0659,Pasilan konepaja,Traverssikuja,60.194381,24.945327,A,0,1, 
+1220430,H0656,Kotkankatu,Viipurinkatu,60.192893,24.943849,A,0,1, 
+1220431,H0657,Kotkankatu,Aleksis Kiven katu,60.193060,24.943706,A,0,1, 
+1220433,H0655,Sturenkatu,Aleksis Kiven katu,60.191080,24.948400,A,0,1, 
+1220435,H0653,Fleminginkatu,Fleminginkatu,60.188992,24.953046,A,0,1, 
+1301450,H0121,Munkkin. puistotie,Munkkiniemen p.tie,60.196833,24.883030,A,0,1, 
+1301451,H0122,Munkkin. puistotie,Munkkiniemen puistot,60.196691,24.883252,A,0,1, 
+1301452,H0123,Laajalahden aukio,Munkkiniemen p.tie,60.198002,24.877260,A,0,1, 
+1301453,H0124,Laajalahden aukio,Munkkiniemen puistot,60.197880,24.877460,A,0,1, 
+1301454,H0125,Tiilimäki,Laajalahdentie 4,60.195957,24.873323,A,0,1, 
+1301455,H0126,Tiilimäki,Hollantilaisentie,60.195409,24.873497,A,0,1, 
+1301456,H0127,Saunalahdentie,Saunalahdentie,60.194438,24.872577,A,0,1, 

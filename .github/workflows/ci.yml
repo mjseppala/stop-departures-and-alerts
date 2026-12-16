@@ -1,0 +1,185 @@
+# Every action is pinned to a full commit hash (resolved with `git ls-remote` on 2026-12-15) and every
+# container image to a digest. The AWS target is AWS Emulator only: no job holds AWS credentials.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash # explicit, so GitHub runs bash with -eo pipefail
+
+env:
+  NODE_VERSION: 24.24.0
+  TERRAFORM_VERSION: 1.17.3
+  # aquasec/trivy:0.77.0, digest resolved 2026-12-15 (released after the March 2026 trivy-action compromise)
+  TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+  # ghcr.io/terraform-linters/tflint:v0.66.0, digest resolved 2026-12-15
+  TFLINT_IMAGE: ghcr.io/terraform-linters/tflint:v0.66.0@sha256:65b9944a9274c4989492c1d79998c2801664bf8a55fddb4bd3a9e6d73a006ddc
+
+jobs:
+  checks:
+    name: "Checks: lint, types, architecture, tests, generated code"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Install (lockfile)
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Types
+        run: npm run typecheck
+      - name: "Architecture: Dependency Rule (dependency-cruiser)"
+        run: npm run arch
+      - name: Architecture check refuses a forbidden import
+        run: npm run arch:selftest
+      - name: Unit and contract tests
+        run: npm test
+      - name: GraphQL code generation is up to date
+        run: npm run codegen:check
+      - name: OpenAPI client is up to date
+        run: npm run openapi:check
+      - name: Ring diagram to the job summary
+        run: |
+          {
+            echo '### Rings and their imports (dependency-cruiser)'
+            echo '```mermaid'
+            npx depcruise src app --config .dependency-cruiser.cjs --output-type mermaid --collapse "^(src/[^/]+|app)/"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  terraform:
+    name: "Terraform: format, validate, test, tflint, Trivy"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+      - name: Format
+        run: terraform fmt -check -recursive infra
+      - name: Validate infra/envs/emulator
+        run: |
+          terraform -chdir=infra/envs/emulator init -backend=false -input=false
+          terraform -chdir=infra/envs/emulator validate
+      - name: Validate infra/envs/aws-example (validated only, never applied)
+        run: |
+          terraform -chdir=infra/envs/aws-example init -backend=false -input=false
+          terraform -chdir=infra/envs/aws-example validate
+      - name: Terraform tests (mock provider, plan only)
+        # From infra/, as ./demo.sh does: Terraform requires the tests folder inside the root it tests.
+        run: |
+          terraform -chdir=infra init -backend=false -input=false
+          terraform -chdir=infra test
+      - name: tflint
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # read-only; tflint --init downloads its ruleset plugin from GitHub releases
+        run: |
+          mkdir -p "$RUNNER_TEMP/tflint-plugins"
+          tflint=(docker run --rm -e GITHUB_TOKEN -e TFLINT_PLUGIN_DIR=/plugins
+            -v "$RUNNER_TEMP/tflint-plugins:/plugins" -v "$PWD:/repo:ro" -w /repo "$TFLINT_IMAGE"
+            --chdir=infra --recursive --config=/repo/infra/.tflint.hcl)
+          "${tflint[@]}" --init
+          "${tflint[@]}" --format=compact
+      - name: Trivy config scan of infra and the Dockerfiles (fails on HIGH or CRITICAL)
+        # Trivy reads .trivyignore from the working directory by default; each entry there carries its reason.
+        run: >-
+          docker run --rm -v "$PWD:/repo:ro" -w /repo "$TRIVY_IMAGE"
+          config --misconfig-scanners terraform,dockerfile --skip-dirs node_modules
+          --severity HIGH,CRITICAL --exit-code 1 .
+
+  emulator-e2e:
+    name: "End to end on AWS Emulator: ./demo.sh up"
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: No AWS credentials in this job
+        run: |
+          found="$(env | grep -oE '^AWS_(ACCESS_KEY_ID|SECRET_ACCESS_KEY|SESSION_TOKEN|PROFILE)=' || true)"
+          if [ -n "$found" ] || [ -e "$HOME/.aws/credentials" ]; then
+            echo "::error::AWS credentials present (${found:-~/.aws/credentials}); this job talks to AWS Emulator only"
+            exit 1
+          fi
+          echo "No AWS credentials in the environment or in ~/.aws."
+      - name: ./demo.sh up (images, AWS Emulator, account check, Terraform apply, app, Playwright)
+        run: ./demo.sh up
+      - name: Upload the Playwright report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: .state/e2e/report
+          include-hidden-files: true # the report lives under .state/, a hidden folder
+          retention-days: 14
+      - name: ./demo.sh down
+        if: always()
+        run: ./demo.sh down
+
+  image:
+    name: "App image: build, user, size, Trivy scan, SBOM"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the app image (target runner)
+        run: docker build --target runner -t sda-web:ci .
+      - name: Size and user (must not be root)
+        run: |
+          size="$(docker image inspect -f '{{.Size}}' sda-web:ci)"
+          user="$(docker image inspect -f '{{.Config.User}}' sda-web:ci)"
+          echo "Image size: $(numfmt --to=iec "$size") ($size bytes)"
+          echo "Image user: ${user:-<none, root>}"
+          echo "App image: $(numfmt --to=iec "$size"), user \`${user:-root}\`" >> "$GITHUB_STEP_SUMMARY"
+          case "$user" in ""|root|root:*|0|0:*) echo "::error::the image runs as root"; exit 1 ;; esac
+      - name: Trivy image scan (HIGH reported, CRITICAL fails)
+        run: |
+          mkdir -p "$RUNNER_TEMP/trivy-cache" sbom
+          trivy=(docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+            -v "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" -v "$PWD:/repo" -w /repo "$TRIVY_IMAGE")
+          "${trivy[@]}" image --scanners vuln --severity HIGH --exit-code 0 sda-web:ci
+          "${trivy[@]}" image --scanners vuln --severity CRITICAL --exit-code 1 sda-web:ci
+      - name: SBOM (CycloneDX)
+        run: >-
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          -v "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" -v "$PWD/sbom:/sbom" "$TRIVY_IMAGE"
+          image --format cyclonedx --output /sbom/sda-web.cdx.json sda-web:ci
+      - name: Upload the SBOM
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-sda-web
+          path: sbom/sda-web.cdx.json
+          retention-days: 14

@@ -1,0 +1,6 @@
+# Every change needs the owner's review; the lines below name the paths where that matters most.
+* @mjseppala
+
+/.github/workflows/ @mjseppala
+/infra/ @mjseppala
+/docs/security/ @mjseppala

@@ -1,0 +1,20 @@
+# Accepted Trivy findings. Trivy reads this file from the repository root, where the workflows run it: the
+# configuration scan of infra/ and the Dockerfiles, and the scan of the app image. Each entry is a deliberate
+# choice with its reason; review this file when the design or the base image changes.
+
+# HTTP listener on the internal load balancer (modules/web_service/network.tf). The load balancer is internal,
+# admits only CloudFront's origin-facing prefix list, and is reached through a CloudFront VPC origin inside AWS's
+# network; viewers get HTTPS at CloudFront (redirect-to-https). HTTPS to the origin needs an ACM certificate for
+# a custom domain, which this design does not have. With a domain: add an HTTPS listener and https-only origin.
+AWS-0054
+
+# Task egress 443 to 0.0.0.0/0 (modules/web_service/network.tf), through the NAT gateway: the tasks pull from ECR
+# and call AWS APIs and the upstream timetable service, which lives on the public internet. Narrowing it would
+# need VPC endpoints for the AWS services and a fixed address list for the upstream, which it does not publish.
+AWS-0104
+
+# zlib1g in the app image's Debian 12 base (node:24.24.0-slim): CVE-2023-45853 is an integer overflow in
+# zlib's contrib/minizip (zipOpenNewFileInZip4_64). Debian builds minizip as its own package (libminizip),
+# which the image does not contain, and marks the zlib1g entry "will_not_fix". Nothing in the app creates zip files.
+# Remove this line when the base image moves to a zlib that no longer reports it.
+CVE-2023-45853

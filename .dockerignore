@@ -1,0 +1,12 @@
+.git
+node_modules
+.next
+.state
+**/.terraform
+playwright-report
+test-results
+**/*.tfstate*
+.env*
+Dockerfile*
+compose.yaml
+*.tsbuildinfo
