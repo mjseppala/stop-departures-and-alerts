@@ -39,7 +39,7 @@ HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
 CMD ["node", "server.js"]
 
 # End-to-end tests: only what Playwright needs, never the app's source.
-FROM mcr.microsoft.com/playwright:v1.66.0-noble AS e2e
+FROM mcr.microsoft.com/playwright:v1.66.1-noble AS e2e
 WORKDIR /repo
 COPY package.json package-lock.json .npmrc ./
 RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts --no-audit --no-fund
